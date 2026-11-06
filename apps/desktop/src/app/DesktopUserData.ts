@@ -36,6 +36,7 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     readonly appDataDirectory: string;
     readonly userDataDirectoryOverride?: string | undefined;
     readonly isDevelopment: boolean;
+    readonly isCustomBuild?: boolean;
     readonly platform: NodeJS.Platform;
   }) {
     const fs = yield* FileSystem.FileSystem;
@@ -43,6 +44,7 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
       return path.resolve(input.userDataDirectoryOverride);
     }
+    if (input.isCustomBuild) return path.join(input.appDataDirectory, "t3code-custom");
     const names = input.isDevelopment
       ? { current: "t3code-dev", legacy: "T3 Code (Dev)" }
       : { current: "t3code-v2", legacy: "T3 Code (Alpha)" };
