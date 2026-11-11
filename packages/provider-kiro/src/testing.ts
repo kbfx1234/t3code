@@ -6,3 +6,4 @@ export {
   makeKiroAcpRuntime,
 } from "./server/acpSupport.ts";
 export { checkKiroProviderStatus, kiroSlashCommands } from "./server/status.ts";
+export { kiroUsageLimits, parseKiroOverageLimit } from "./server/usageLimits.ts";

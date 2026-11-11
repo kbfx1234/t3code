@@ -14,6 +14,7 @@ import {
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
+  ProviderTurnId,
   NodeId,
   ProviderThreadId,
   RunId,
@@ -172,6 +173,37 @@ describe("applyOrchestrationV2ProjectionEvent", () => {
     });
     expect(next?.turnItems).toEqual([item]);
     expect(next?.updatedAt).toEqual(emptyProjection.updatedAt);
+  });
+
+  it("keeps settled credit usage when a later provider turn update omits it", () => {
+    const running = {
+      id: ProviderTurnId.make("provider-turn-credit-reducer"),
+      providerThreadId: ProviderThreadId.make("provider-thread-reducer"),
+      nodeId: NodeId.make("provider-node-reducer"),
+      runAttemptId: null,
+      nativeTurnRef: null,
+      ordinal: 1,
+      status: "running" as const,
+      startedAt: now,
+      completedAt: null,
+    };
+    const billed = { turn: 0.37, session: 1.2, elapsedMs: 4_000 };
+    const projection = {
+      ...emptyProjection,
+      providerTurns: [
+        { ...running, status: "completed" as const, completedAt: now, creditUsage: billed },
+      ],
+    };
+    const next = applyOrchestrationV2ProjectionEvent(projection, {
+      id: "event-provider-turn-after-credit",
+      type: "provider-turn.updated",
+      threadId,
+      driver: "codex",
+      occurredAt: now,
+      payload: { ...running, status: "completed", completedAt: now },
+    } as OrchestrationV2DomainEvent);
+
+    expect(next?.providerTurns[0]?.creditUsage).toEqual(billed);
   });
 
   it("applies thread lifecycle payloads instead of leaving stale metadata", () => {
