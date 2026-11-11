@@ -170,6 +170,8 @@ export interface KiroAdapterOptions {
    * default). Absent, it is `auto`.
    */
   readonly defaultModel?: Effect.Effect<string>;
+  /** Receives each session's `available_commands_update`. */
+  readonly onAvailableCommandsUpdate?: AcpAdapterFlavor["onAvailableCommandsUpdate"];
   /** Replaces the `kiro-cli` launch (replay tests). Kiro's session setup still applies. */
   readonly makeRuntime?: (
     input: AcpAdapterRuntimeInput,
@@ -550,6 +552,9 @@ function makeKiroAcpAdapterFlavor(options: KiroAdapterOptions): AcpAdapterFlavor
     compactSession: kiroCompactSession,
     steering: kiroSteering,
     forkFromTurn: kiroForkFromTurn,
+    ...(options.onAvailableCommandsUpdate === undefined
+      ? {}
+      : { onAvailableCommandsUpdate: options.onAvailableCommandsUpdate }),
     // Kiro V3 advertises `promptCapabilities.image`; the shared adapter reads it.
     ...(options.assertComplete === undefined ? {} : { assertComplete: options.assertComplete }),
   };
@@ -580,6 +585,7 @@ export type KiroAdapterDriverEnv =
 /** `defaultModel` reads Kiro's id for "Kiro default" from the provider snapshot. */
 export const makeKiroAdapterDriver = (
   defaultModel: Effect.Effect<string>,
+  onAvailableCommandsUpdate?: AcpAdapterFlavor["onAvailableCommandsUpdate"],
 ): ProviderAdapterDriver<KiroSettings, KiroAdapterDriverEnv> => ({
   create: Effect.fn("KiroAdapterDriver.create")(
     function* (input: ProviderAdapterDriverCreateInput<KiroSettings>) {
@@ -593,6 +599,7 @@ export const makeKiroAdapterDriver = (
         environment: yield* mergeProviderInstanceEnvironment(input.environment, hostEnvironment),
         selfInvocation,
         defaultModel,
+        ...(onAvailableCommandsUpdate === undefined ? {} : { onAvailableCommandsUpdate }),
         nativeLogging: (threadId) =>
           makeNativeLogger({
             nativeEventLogger: providerEventLoggers.native,
