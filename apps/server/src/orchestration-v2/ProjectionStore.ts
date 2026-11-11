@@ -3558,7 +3558,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             }
             case "provider-turn.updated": {
               const existingRows =
-                event.payload.tokenUsage === undefined
+                event.payload.tokenUsage === undefined || event.payload.creditUsage === undefined
                   ? yield* readProjectionRow(
                       writes,
                       sql<PayloadRow>`
