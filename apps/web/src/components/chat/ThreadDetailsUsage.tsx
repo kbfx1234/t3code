@@ -340,7 +340,7 @@ function UsageAccessRow({
 export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
-    maxTokens !== null && usage.usedPercentage !== null
+    usage.usedPercentage !== null
       ? Math.round(Math.max(0, Math.min(100, usage.usedPercentage)))
       : null;
   const threshold = usage.autoCompactThreshold ?? null;
@@ -370,9 +370,15 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
           value={
             maxTokens !== null
               ? `${usedTokens} / ${formatContextWindowTokens(maxTokens, locale)}`
-              : usedTokens
+              : used !== null
+                ? `${used}% used · ${100 - used}% left`
+                : usedTokens
           }
-          ariaValue={used !== null ? gt`${{ used }}% used` : gt`${{ usedTokens }} tokens used`}
+          ariaValue={
+            used !== null
+              ? `${gt`${{ used }}% used`} · ${gt`${{ left: 100 - used }}% left`}`
+              : gt`${{ usedTokens }} tokens used`
+          }
           tooltip={
             <>
               <span className="text-foreground">
@@ -380,6 +386,9 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
                   ? gt`Context: ${{ used }}% used`
                   : gt`Context: ${{ usedTokens }} tokens used`}
               </span>
+              {maxTokens === null && used !== null ? (
+                <span className="text-muted-foreground">{100 - used}% remaining</span>
+              ) : null}
               {maxTokens !== null ? (
                 <span className="text-muted-foreground">
                   {gt`${{ used: usage.usedTokens.toLocaleString(locale) }} of ${{ max: maxTokens.toLocaleString(locale) }} tokens`}
