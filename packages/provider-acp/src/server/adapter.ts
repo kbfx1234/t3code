@@ -550,6 +550,10 @@ export interface AcpAdapterFlavor {
   readonly turnCreditUsage?: (
     notification: EffectAcpSchema.SessionNotification,
   ) => Partial<OrchestrationV2ProviderTurnCreditUsage> | undefined;
+  /** Provider-specific context usage updates that are not standard `usage_update` frames. */
+  readonly contextUsage?: (
+    notification: EffectAcpSchema.SessionNotification,
+  ) => ThreadTokenUsageSnapshot | undefined;
   readonly onSessionConfigurationUpdate?: (
     configOptions: ReadonlyArray<EffectAcpSchema.SessionConfigOption>,
     modeState: AcpSessionModeState | undefined,
@@ -8527,6 +8531,17 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 }
               }
             }
+          }
+          const customContextUsage = flavor.contextUsage?.(notification);
+          if (customContextUsage !== undefined) {
+            yield* Ref.update(contextUsageBySessionId, (current) =>
+              new Map(current).set(notification.sessionId, customContextUsage),
+            );
+            if (context?.nativeThreadId === notification.sessionId) {
+              context.contextUsage = customContextUsage;
+            }
+            yield* publishProviderThreadState(notification.sessionId, context);
+            return;
           }
           if (
             update.sessionUpdate === "usage_update" ||
