@@ -1064,12 +1064,19 @@ function formatCredits(value: number): string {
 }
 
 /** Kiro CLI's turn footer: `Credits: turn 0.37 • session 0.37 | Time: 4s`. */
-export function formatTurnCreditUsage(usage: OrchestrationV2ProviderTurnCreditUsage): string {
+export function formatTurnCreditUsage(
+  usage: OrchestrationV2ProviderTurnCreditUsage,
+  resolve: M = mFallback,
+): string {
   const credits = [
-    `turn ${formatCredits(usage.turn)}`,
-    ...(usage.session === undefined ? [] : [`session ${formatCredits(usage.session)}`]),
+    resolve(msg`turn ${{ credits: formatCredits(usage.turn) }}`),
+    ...(usage.session === undefined
+      ? []
+      : [resolve(msg`session ${{ credits: formatCredits(usage.session) }}`)]),
   ].join(" • ");
   return usage.elapsedMs === undefined
-    ? `Credits: ${credits}`
-    : `Credits: ${credits} | Time: ${formatDuration(usage.elapsedMs)}`;
+    ? resolve(msg`Credits: ${{ credits }}`)
+    : resolve(
+        msg`Credits: ${{ credits }} | Time: ${{ duration: formatDuration(usage.elapsedMs, resolve) }}`,
+      );
 }

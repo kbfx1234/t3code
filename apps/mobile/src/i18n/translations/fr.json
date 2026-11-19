@@ -8052,6 +8052,10 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Objectif défini",
+  "a59845689e6dd77d": ["turn ", ["credits"]],
+  "04fe797d977358f6": ["session ", ["credits"]],
+  "1e604c61fc0627bd": ["Credits: ", ["credits"]],
+  "a14de83ed0df37a0": ["Credits: ", ["credits"], " | Time: ", ["duration"]],
   "50a7302620702fd1": "Envoi des commentaires à OpenAI...",
   "56b08973f1be2a25": "Commentaires envoyés à OpenAI",
   "46192a8d0101dc1d": ["ID du fil : ", ["feedbackId"]],
