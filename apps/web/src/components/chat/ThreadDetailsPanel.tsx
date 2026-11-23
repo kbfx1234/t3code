@@ -42,6 +42,7 @@ import {
 import { ThreadDetailsBlocks } from "./ThreadDetailsBlocks";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
+import { ThreadDetailsRun } from "./ThreadDetailsRun";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useProject } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
@@ -332,6 +333,14 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 threadId={props.threadId}
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
+              />
+            ) : null,
+          run:
+            !props.draftId && visible.run ? (
+              <ThreadDetailsRun
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                providers={props.usage.providers}
               />
             ) : null,
           tasks:
