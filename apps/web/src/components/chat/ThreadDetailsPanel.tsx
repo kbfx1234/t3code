@@ -40,6 +40,7 @@ import {
   type ThreadDetailsBlockId,
 } from "./threadDetailsItems";
 import { ThreadDetailsBlocks } from "./ThreadDetailsBlocks";
+import { ThreadDetailsRun } from "./ThreadDetailsRun";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useProject, useServerConfigs } from "../../state/entities";
 import { filesystemEnvironment } from "../../state/filesystem";
@@ -309,6 +310,14 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 threadId={props.threadId}
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
+              />
+            ) : null,
+          run:
+            !props.draftId && visible.run ? (
+              <ThreadDetailsRun
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                providers={props.usage.providers}
               />
             ) : null,
           tasks:
