@@ -87,6 +87,7 @@ export function useComposerMenuItems({
   freshSessionAvailable,
   forkAvailable,
   secretAvailable,
+  nativeSessionsAvailable,
   compactSlashCommandAvailable,
   slashCommandAtPromptStart,
   selectedProvider,
@@ -110,6 +111,8 @@ export function useComposerMenuItems({
   readonly freshSessionAvailable: boolean;
   readonly forkAvailable: boolean;
   readonly secretAvailable: boolean;
+  /** `/chat` lists the provider's saved sessions in this project. */
+  readonly nativeSessionsAvailable: boolean;
   readonly compactSlashCommandAvailable: boolean;
   readonly slashCommandAtPromptStart: boolean;
   readonly selectedProvider: ProviderDriverKind;
@@ -341,6 +344,17 @@ export function useComposerMenuItems({
               },
             ] as const)
           : []),
+        ...(nativeSessionsAvailable
+          ? ([
+              {
+                id: "slash:chat",
+                type: "slash-command",
+                command: "chat",
+                label: "/chat",
+                description: gt`Open an earlier session from this project`,
+              },
+            ] as const)
+          : []),
       ] satisfies ReadonlyArray<Extract<ComposerCommandItem, { type: "slash-command" }>>;
       const slashMenuSkills = getProviderSkillsForSlashMenu(
         selectedProviderSkills,
@@ -376,7 +390,8 @@ export function useComposerMenuItems({
         (item) =>
           (item.command.name !== "compact" || compactSlashCommandAvailable) &&
           item.command.name !== "fork" &&
-          (item.command.name !== "clear" || !freshSessionAvailable),
+          (item.command.name !== "clear" || !freshSessionAvailable) &&
+          (item.command.name !== "chat" || !nativeSessionsAvailable),
       );
       const slashCommandItems = slashCommandItemsForPromptPosition(
         [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],

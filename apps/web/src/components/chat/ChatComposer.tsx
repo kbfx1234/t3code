@@ -100,6 +100,7 @@ import { wslImagePasteReader } from "./composerFocusRedirect";
 import { splitTransferredFiles } from "./workspaceFileDrop";
 import { createModelSelection, normalizeModelSlug } from "@t3tools/shared/model";
 import { USAGE_LIMITS_COMMAND } from "@t3tools/shared/usageLimits";
+import { NativeSessionsDialog } from "./NativeSessionsDialog";
 import {
   lazy,
   memo,
@@ -1367,6 +1368,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         (multipleModelSelections === null ? providerSendBlockReason : null)));
   const isSendDisabled = sendDisabledReason !== null;
   const selectedProviderStatus = selectedProviderEntry?.snapshot ?? null;
+  // Kiro keeps sessions its terminal app (or Orca) started; `/chat` opens one as a T3 thread.
+  const nativeSessionsAvailable =
+    selectedProvider === "kiro" &&
+    activeProjectId !== null &&
+    selectedProviderStatus?.nativeSessions?.canList === true &&
+    selectedProviderStatus.nativeSessions.canLoad;
   const selectedProviderSkills = selectedProviderStatus
     ? resolveProviderSkillsForCwd(selectedProviderStatus, gitCwd)
     : NO_PROVIDER_SKILLS;
@@ -1438,6 +1445,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const [isDragOverComposer, setIsDragOverComposer] = useState(false);
   const [isComposerPrimaryActionsCompact, setIsComposerPrimaryActionsCompact] = useState(false);
   const [isComposerModelPickerOpen, setIsComposerModelPickerOpen] = useState(false);
+  const [nativeSessionsOpen, setNativeSessionsOpen] = useState(false);
   const isMobileViewport = useMediaQuery("max-sm");
   const isSoftwareKeyboardOpen = useSoftwareKeyboardOpen();
   const hasSoftwareKeyboard = useHasSoftwareKeyboard();
@@ -1578,6 +1586,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     forkAvailable: props.onForkLatest !== undefined,
     secretAvailable: canStorePastedSecrets && !requiresSelections,
     freshSessionAvailable: props.onFreshSession !== undefined,
+    nativeSessionsAvailable,
     compactSlashCommandAvailable,
     slashCommandAtPromptStart,
     selectedProvider,
@@ -2684,6 +2693,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         if (applied) {
           setComposerHighlightedItemId(null);
           setIsComposerModelPickerOpen(true);
+        }
+        return;
+      }
+      if (item.command === "chat") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+          focusEditorAfterReplace: false,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          setNativeSessionsOpen(true);
         }
         return;
       }
@@ -5572,6 +5592,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           takenNames={addingSecret.takenNames}
           onAdd={addSecret}
           close={() => setAddingSecret(null)}
+        />
+      ) : null}
+      {nativeSessionsAvailable && activeProjectId !== null ? (
+        <NativeSessionsDialog
+          open={nativeSessionsOpen}
+          onOpenChange={setNativeSessionsOpen}
+          environmentId={environmentId}
+          instanceId={selectedInstanceId}
+          projectId={activeProjectId}
+          providerName={selectedProviderStatus?.displayName ?? "Kiro"}
         />
       ) : null}
       {addProviderRequest ? (
